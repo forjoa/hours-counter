@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      # Placeholder so the build can collect page data; no real database is reached.
+      NEXT_PUBLIC_DB_URL: libsql://placeholder.turso.io
 
     steps:
       - uses: actions/checkout@v4
