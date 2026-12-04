@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense, ChangeEvent } from 'react'
 import { Hour, WorkCenter } from '@/core/types'
 import Main from '@/components/ui/Main'
 import { Calendar, Clock, MapPin, Plus, Edit2, Trash2 } from 'lucide-react'
+import { parseDay, shiftHours, totalHours } from '@/lib/hours'
 
 function HoursTable({ hours }: { hours: Hour[] }) {
   const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
@@ -23,13 +24,9 @@ function HoursTable({ hours }: { hours: Hour[] }) {
   return (
     <div className="space-y-3">
       {hours.map((hour: Hour) => {
-        const [startHours, startMinutes] = hour.starttime.split(':').map(Number)
-        const [endHours, endMinutes] = hour.endtime.split(':').map(Number)
-        const startTotalMinutes = startHours * 60 + startMinutes
-        const endTotalMinutes = endHours * 60 + endMinutes
-        const diffHours = (endTotalMinutes - startTotalMinutes) / 60
+        const diffHours = shiftHours(hour.starttime, hour.endtime)
 
-        const date = new Date(hour.day)
+        const date = parseDay(hour.day)
         const dia = dias[date.getDay()]
         const number = date.getDate()
 
@@ -179,11 +176,7 @@ function HoursContent() {
 
   const selectedCenterId = searchParams.get('workcenterid')
 
-  const totalHours = hours.reduce((acc, hour) => {
-    const [startH, startM] = hour.starttime.split(':').map(Number)
-    const [endH, endM] = hour.endtime.split(':').map(Number)
-    return acc + ((endH * 60 + endM) - (startH * 60 + startM)) / 60
-  }, 0)
+  const monthHours = totalHours(hours)
 
   return (
     <div className="space-y-6">
@@ -192,7 +185,7 @@ function HoursContent() {
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">Horas trabajadas</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {hours.length} registros · {totalHours.toFixed(1)}h totales
+              {hours.length} registros · {monthHours.toFixed(1)}h totales
             </p>
           </div>
           <button
